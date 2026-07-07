@@ -59,7 +59,7 @@ jobs:
           fi
 
       - name: Install Dependencies
-        run: npm ci
+        run: npm ci --include=dev
 
       - name: Pre-Build Integration Check
         run: node scripts/validate-build.js pre

@@ -10,6 +10,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "electron:compile": "tsc -p tsconfig.electron.json",
     "electron:start": "electron ./dist-electron/main.js",
     "electron:wait": "wait-on http-get://localhost:3000 && npm run electron:compile && npm run electron:start",
