@@ -7,10 +7,8 @@ import {
 } from "electron/main";
 import * as path from "node:path";
 import * as fs from "fs/promises";
-import { createServer } from "http";
-import next from "next";
 import log from "electron-log";
-import { autoUpdater } from "electron-updater";
+import { createServer } from "http";
 
 // Configure electron-log
 Object.assign(console, log.functions);
@@ -24,15 +22,18 @@ process.on("uncaughtException", (error) => {
 });
 
 process.on("unhandledRejection", (reason, promise) => {
-  log.error("CRITICAL: Global Unhandled Promise Rejection at:", promise, "reason:", reason);
+  log.error(
+    "CRITICAL: Global Unhandled Promise Rejection at:",
+    promise,
+    "reason:",
+    reason,
+  );
 });
 
 const isDev = !app.isPackaged;
 log.info(`=== Application Startup ===`);
 log.info(`Environment Mode: ${isDev ? "Development" : "Production"}`);
 log.info(`Log file path: ${log.transports.file.getFile().path}`);
-
-autoUpdater.logger = log;
 
 // Cache the production server URL to prevent duplicate servers
 let nextServerUrl: string | null = null;
@@ -49,13 +50,14 @@ async function getNextServerUrl(): Promise<string> {
     const nextAppPath = path.resolve(__dirname, "..");
     process.chdir(nextAppPath);
 
+    const next = require("next");
     const nextApp = next({
       dev: false,
       dir: ".",
       customServer: true,
     });
     const handle = nextApp.getRequestHandler();
-    
+
     log.info("Preparing Next.js Production Server...");
     await nextApp.prepare();
 
@@ -69,7 +71,7 @@ async function getNextServerUrl(): Promise<string> {
         const port = typeof address === "string" ? 3000 : address?.port;
         const url = `http://localhost:${port}`;
         log.info(`Next.js Production Server started on port ${port}`);
-        
+
         // Handle server cleanup on exit
         app.on("before-quit", () => {
           server.close();
@@ -89,10 +91,260 @@ async function getNextServerUrl(): Promise<string> {
   return serverInitPromise;
 }
 
+let mainWindow: BrowserWindow | null = null;
+let splashWindow: BrowserWindow | null = null;
+let fadeInterval: NodeJS.Timeout | null = null;
+
+async function getLogoBase64(): Promise<string> {
+  try {
+    const logoPath = path.resolve(__dirname, "..", "public", "logo.png");
+    const buffer = await fs.readFile(logoPath);
+    return `data:image/png;base64,${buffer.toString("base64")}`;
+  } catch (error) {
+    log.warn("Could not load logo.png for splash screen:", error);
+    return "";
+  }
+}
+
+function getSplashHtml(logoDataUrl: string): string {
+  const logoHtml = logoDataUrl
+    ? `<img class="logo" src="${logoDataUrl}" alt="Invoice Generator Logo" />`
+    : `<div class="fallback-logo">Invoice Generator</div>`;
+
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Loading...</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(135deg, #0a0505 0%, #140808 50%, #2b0c0c 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(239, 68, 68, 0.12);
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      -webkit-app-region: drag;
+      user-select: none;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 28px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .logo-glow {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, rgba(239, 68, 68, 0) 70%);
+      filter: blur(10px);
+      z-index: 1;
+    }
+
+    .logo {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      z-index: 2;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+    }
+
+    .fallback-logo {
+      font-size: 36px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 0%, #f87171 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+      z-index: 2;
+      filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.3));
+    }
+
+    .app-name {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0;
+      color: #f3f4f6;
+      letter-spacing: -0.01em;
+      background: linear-gradient(to right, #ffffff 60%, #e2e8f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .company-name {
+      font-size: 11px;
+      color: #ef4444;
+      margin-top: 4px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .progress-track {
+      width: 260px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      margin-top: 36px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .progress-fill {
+      width: 100px;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f87171, #ef4444);
+      border-radius: 999px;
+      position: absolute;
+      animation: shimmer 2s infinite ease-in-out;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+    }
+
+    .loading-status {
+      font-size: 12px;
+      color: rgba(156, 163, 175, 0.5);
+      margin-top: 14px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes shimmer {
+      0% { left: -100px; }
+      100% { left: 260px; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo-wrapper">
+      <div class="logo-glow"></div>
+      ${logoHtml}
+    </div>
+    <div class="app-name">Invoice Generator</div>
+    <div class="company-name">DigitalDose Agency</div>
+    <div class="progress-track">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="loading-status">Initializing application...</div>
+  </div>
+</body>
+</html>
+  `;
+}
+async function createSplashWindow() {
+  splashWindow = new BrowserWindow({
+    width: 500,
+    height: 350,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    resizable: false,
+    center: true,
+    show: false,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+    },
+  });
+
+  splashWindow.on("closed", () => {
+    splashWindow = null;
+    if (fadeInterval) {
+      clearInterval(fadeInterval);
+      fadeInterval = null;
+    }
+  });
+
+  const logoBase64 = await getLogoBase64();
+  const htmlContent = getSplashHtml(logoBase64);
+
+  splashWindow.loadURL(
+    "data:text/html;charset=utf-8," + encodeURIComponent(htmlContent),
+  );
+
+  splashWindow.once("ready-to-show", () => {
+    if (splashWindow) {
+      splashWindow.show();
+    }
+  });
+}
+
+function showMainAndCloseSplash() {
+  if (!mainWindow) return;
+
+  mainWindow.show();
+  mainWindow.focus();
+
+  if (splashWindow && !splashWindow.isDestroyed()) {
+    let opacity = 1.0;
+    fadeInterval = setInterval(() => {
+      if (!splashWindow || splashWindow.isDestroyed()) {
+        if (fadeInterval) {
+          clearInterval(fadeInterval);
+          fadeInterval = null;
+        }
+        return;
+      }
+      opacity -= 0.1;
+      if (opacity <= 0) {
+        if (fadeInterval) {
+          clearInterval(fadeInterval);
+          fadeInterval = null;
+        }
+        splashWindow.destroy();
+        splashWindow = null;
+      } else {
+        splashWindow.setOpacity(opacity);
+      }
+    }, 20);
+  }
+}
+
 async function createWindow() {
-  const mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+  mainWindow = new BrowserWindow({
+    width: 1600,
+    height: 1000,
+    show: false, // Start hidden to prevent white flash
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -100,21 +352,63 @@ async function createWindow() {
     },
   });
 
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+
   try {
+    mainWindow.once("ready-to-show", () => {
+      if (!isDev) {
+        try {
+          const { autoUpdater } = require("electron-updater");
+          autoUpdater.logger = log;
+          autoUpdater.checkForUpdatesAndNotify().catch((err: any) => {
+            log.error("Failed to check for updates:", err);
+          });
+        } catch (updateErr) {
+          log.error("Failed to initialize auto-updater:", updateErr);
+        }
+      }
+      showMainAndCloseSplash();
+    });
+
     const url = await getNextServerUrl();
-    await mainWindow.loadURL(url);
+
+    // Load URL with a retry mechanism to handle local server startup delays
+    let loadSuccess = false;
+    const maxRetries = 10;
+    const retryInterval = 1000; // 1 second
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      const currentUrl =
+        attempt % 2 === 0 ? url.replace("localhost", "127.0.0.1") : url;
+      try {
+        log.info(
+          `Loading window URL (Attempt ${attempt}/${maxRetries}): ${currentUrl}`,
+        );
+        await mainWindow.loadURL(currentUrl);
+        loadSuccess = true;
+        break;
+      } catch (loadErr: any) {
+        log.warn(
+          `Attempt ${attempt} failed to load URL (Attempt ${attempt}/${maxRetries}): ${loadErr.message}`,
+        );
+        if (attempt === maxRetries) {
+          throw loadErr;
+        }
+        await new Promise((resolve) => setTimeout(resolve, retryInterval));
+      }
+    }
 
     if (isDev) {
       mainWindow.webContents.openDevTools();
-    } else {
-      mainWindow.once("ready-to-show", () => {
-        autoUpdater.checkForUpdatesAndNotify().catch((err) => {
-          log.error("Failed to check for updates:", err);
-        });
-      });
     }
   } catch (err: any) {
     log.error("Failed to initialize window URL:", err);
+    if (splashWindow && !splashWindow.isDestroyed()) {
+      splashWindow.destroy();
+      splashWindow = null;
+    }
     dialog.showErrorBox(
       "Application Startup Error",
       `Failed to launch the local database engine and frontend: ${err.message}`,
@@ -200,21 +494,55 @@ function setupIpcHandlers() {
   });
 }
 
-// Register IPC handlers once on startup
-setupIpcHandlers();
-
-app.whenReady().then(() => {
-  createWindow();
-
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
+// Check for single instance lock
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  log.warn("Another instance of the application is already running. Quitting duplicate instance.");
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    // Focus the existing window
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
     }
   });
-});
 
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit();
+  // Register IPC handlers once on startup
+  setupIpcHandlers();
+
+  // Periodically log memory usage in development mode to monitor leaks
+  if (isDev) {
+    setInterval(async () => {
+      try {
+        const memoryInfo = await process.getProcessMemoryInfo();
+        log.debug(
+          `[Memory Monitor] private: ${(memoryInfo.private / 1024).toFixed(2)}MB, ` +
+          `residentSet: ${(memoryInfo.residentSet / 1024).toFixed(2)}MB`
+        );
+      } catch (err) {
+        log.warn("Failed to retrieve process memory info:", err);
+      }
+    }, 60000); // every 60 seconds
   }
-});
+
+  app.whenReady().then(async () => {
+    await createSplashWindow();
+    createWindow();
+
+    app.on("activate", () => {
+      if (
+        BrowserWindow.getAllWindows().filter((win) => win !== splashWindow)
+          .length === 0
+      ) {
+        createWindow();
+      }
+    });
+  });
+
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") {
+      app.quit();
+    }
+  });
+}

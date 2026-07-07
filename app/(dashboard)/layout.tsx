@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import React from "react";
 import { getSession } from "@/lib/session";
 import AdminStoreInitializer from "@/components/auth/AdminStoreInitializer";
+import { redirect } from "next/navigation";
 
 export default async function Dashbaordlayout({
   children,
@@ -12,6 +13,10 @@ export default async function Dashbaordlayout({
   children: React.ReactNode;
 }) {
   const session = await getSession();
+
+  if (!session) {
+    redirect("/auth");
+  }
 
   return (
     <TooltipProvider>

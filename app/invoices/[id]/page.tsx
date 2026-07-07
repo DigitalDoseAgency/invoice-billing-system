@@ -16,7 +16,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { id } = await params;
   const invoice = await getInvoiceById(id);
-  
+
   if (invoice) {
     const client = invoice.company as unknown as IClient | null;
     const clientName = client?.name ? ` - ${client.name}` : "";
@@ -609,10 +609,10 @@ export default async function InvoiceDetailsPage({ params }: PageProps) {
             </div>
             <div className="border-t border-zinc-950 dark:border-zinc-50 pt-1.5 space-y-0.5">
               <p className="text-sm font-bold text-zinc-950 dark:text-zinc-50 uppercase tracking-wider font-montserrat">
-                {signatoryName}
+                Founder
               </p>
               <p className="text-sm font-bold text-zinc-950 dark:text-zinc-50 uppercase tracking-widest font-montserrat">
-                Founder
+                Shubham Rathod
               </p>
             </div>
           </div>
