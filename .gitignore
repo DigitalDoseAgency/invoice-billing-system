@@ -39,3 +39,25 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# electron build directories
+/dist/
+/dist-electron/
+release/
+
+
+# IDE files
+/.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Electron Builder
+*.blockmap
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.zip

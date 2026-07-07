@@ -1,0 +1,84 @@
+# Production-Ready CI/CD Build Pipeline for Next.js + Electron
+# Focuses exclusively on build verification and integration testing without deploying or publishing.
+
+name: Build and Validate CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+# Automatically cancel in-progress runs for the same branch or PR to optimize runner usage
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Restrict default permissions to read-only for security
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Build & Validate Application
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      # Next.js Build-Time / Runtime Environment Variables
+      # Loaded from GitHub Secrets, falling back to mock values for CI environment stability
+      MONGODB_URI: ${{ secrets.MONGODB_URI  }}
+      NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL  }}
+      SESSION_SECRET: ${{ secrets.SESSION_SECRET  }}
+      GOOGLE_SHEET_WEBAPP_URL: ${{ secrets.GOOGLE_SHEET_WEBAPP_URL  }}
+      NODE_ENV: production
+      # Skip automatic code-signing discovery during the Electron Builder packaging test
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20 # Latest stable Node.js LTS
+          cache: "npm" # Caches dependencies in ~/.npm for faster subsequent builds
+
+      - name: Verify package-lock.json Presence
+        shell: bash
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error file=package-lock.json::package-lock.json is missing! Please run 'npm install' locally to generate it before committing."
+            exit 1
+          fi
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Pre-Build Integration Check
+        run: node scripts/validate-build.js post
+
+      - name: Run ESLint (Next.js & Project Linting)
+        run: npm run lint --if-present
+
+      - name: Run Next.js TypeScript Typecheck
+        run: npm run typecheck
+
+      - name: Build Next.js Production Output
+        run: npm run build
+
+      - name: Compile Electron Main Process TypeScript
+        run: npm run electron:compile
+
+      - name: Pack Electron App (Dry-Run Unpacked Bundle)
+        run: npx electron-builder --dir
+
+      - name: Post-Build Integration Check
+        run: node scripts/validate-build.js post
