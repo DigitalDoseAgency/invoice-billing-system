@@ -7,11 +7,10 @@ on:
   push:
     branches:
       - main
-      - develop
+
   pull_request:
     branches:
       - main
-      - develop
 
 # Automatically cancel in-progress runs for the same branch or PR to optimize runner usage
 concurrency:
@@ -48,7 +47,7 @@ jobs:
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
         with:
-          node-version: 20 # Latest stable Node.js LTS
+          node-version: 24 # Latest stable Node.js LTS
           cache: "npm" # Caches dependencies in ~/.npm for faster subsequent builds
 
       - name: Verify package-lock.json Presence
@@ -63,7 +62,7 @@ jobs:
         run: npm ci
 
       - name: Pre-Build Integration Check
-        run: node scripts/validate-build.js post
+        run: node scripts/validate-build.js pre
 
       - name: Run ESLint (Next.js & Project Linting)
         run: npm run lint --if-present
@@ -73,6 +72,13 @@ jobs:
 
       - name: Build Next.js Production Output
         run: npm run build
+
+      - name: Verify Next.js Build Output
+        run: |
+          if [ ! -d ".next" ]; then
+            echo "::error::Next.js build failed - .next directory not found"
+            exit 1
+          fi
 
       - name: Compile Electron Main Process TypeScript
         run: npm run electron:compile

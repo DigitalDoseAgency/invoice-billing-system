@@ -11,21 +11,6 @@ const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 const mode = process.argv[2] || 'all'; // 'pre', 'post', or 'all'
-
-
-const nextDir = path.join(process.cwd(), '.next');
-
-if (!fs.existsSync(nextDir)) {
-  console.error('[ERROR] Next.js build output directory ".next" is missing.');
-  console.error('Environment variables:');
-  console.error(`  NODE_ENV: ${process.env.NODE_ENV}`);
-  console.error(`  MONGODB_URI: ${process.env.MONGODB_URI ? '✓ set' : '✗ missing'}`);
-  console.error(`  NEXT_PUBLIC_APP_URL: ${process.env.NEXT_PUBLIC_APP_URL ? '✓ set' : '✗ missing'}`);
-  console.error(`  SESSION_SECRET: ${process.env.SESSION_SECRET ? '✓ set' : '✗ missing'}`);
-  process.exit(1);
-}
-
-console.log('[INFO] Build validation passed.');
 // Helper to log errors and exit
 function fail(message) {
   console.error(`\x1b[31m[ERROR] ${message}\x1b[0m`);
@@ -118,6 +103,12 @@ function runPostBuildChecks() {
   // 1. Verify Next.js production build directory exists
   const nextBuildDir = path.join(rootDir, '.next');
   if (!fs.existsSync(nextBuildDir) || !fs.statSync(nextBuildDir).isDirectory()) {
+    console.error('[ERROR] Next.js build output directory ".next" is missing.');
+    console.error('Environment variables:');
+    console.error(`  NODE_ENV: ${process.env.NODE_ENV}`);
+    console.error(`  MONGODB_URI: ${process.env.MONGODB_URI ? '✓ set' : '✗ missing'}`);
+    console.error(`  NEXT_PUBLIC_APP_URL: ${process.env.NEXT_PUBLIC_APP_URL ? '✓ set' : '✗ missing'}`);
+    console.error(`  SESSION_SECRET: ${process.env.SESSION_SECRET ? '✓ set' : '✗ missing'}`);
     fail('Next.js build output directory ".next" is missing.');
   }
 
