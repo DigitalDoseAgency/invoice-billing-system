@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -57,8 +58,8 @@ export default function LoginPage() {
         <div className="relative rounded-2xl border border-zinc-200 bg-white p-8 shadow-xl shadow-zinc-200/60">
           {/* ── Logo / Brand ── */}
           <div className="mb-8 flex flex-col items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-indigo-600 shadow-lg shadow-primary/30">
-              <ShieldCheck className="size-6 text-white" />
+            <div className="flex h-12 w-12 items-center justify-center ">
+              <Image src="/icon.png" alt="Logo" width={50} height={50} />
             </div>
             <div className="text-center">
               <h1 className="text-2xl font-black tracking-tight text-zinc-900">
@@ -160,17 +161,6 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
-
-          {/* ── Footer ── */}
-          <p className="mt-6 text-center text-sm text-zinc-400">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/auth/register"
-              className="font-medium text-primary hover:text-primary/80 hover:underline transition-colors"
-            >
-              Request access
-            </Link>
-          </p>
         </div>
 
         {/* ── Bottom branding ── */}

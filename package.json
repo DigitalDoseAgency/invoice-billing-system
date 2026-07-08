@@ -20,6 +20,7 @@
   "build": {
     "appId": "com.digitaldose.invoicegenerator",
     "productName": "Invoice Generator",
+    "icon": "public/icon.png",
     "asar": false,
     "directories": {
       "output": "dist"
@@ -35,7 +36,8 @@
       ".env"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "public/icon.ico"
     },
     "nsis": {
       "oneClick": false,
