@@ -4,9 +4,11 @@ import {
   dialog,
   ipcMain,
   Notification,
-} from "electron/main";
+  nativeImage,
+} from "electron";
 import * as path from "node:path";
 import * as fs from "fs/promises";
+import * as fsDirect from "node:fs";
 import log from "electron-log";
 import { createServer } from "http";
 
@@ -94,22 +96,40 @@ async function getNextServerUrl(): Promise<string> {
 let mainWindow: BrowserWindow | null = null;
 let splashWindow: BrowserWindow | null = null;
 let fadeInterval: NodeJS.Timeout | null = null;
+let splashStartTime = Date.now();
+const MIN_SPLASH_TIME = 8000; // Minimum splash screen duration in milliseconds (8 seconds)
+
+const appIconPath = path.join(
+  __dirname,
+  "..",
+  "public",
+  process.platform === "win32" ? "icon.ico" : "icon.png",
+);
+
+log.info("App icon path:", appIconPath);
+const iconExists = fsDirect.existsSync(appIconPath);
+log.info("App icon exists:", iconExists);
+
+let appIcon = iconExists ? nativeImage.createFromPath(appIconPath) : null;
+if (!appIcon || appIcon.isEmpty()) {
+  const fallbackPath = path.join(__dirname, "..", "public", "icon.png");
+  log.info("App icon failed to load or is empty, using fallback png:", fallbackPath);
+  appIcon = nativeImage.createFromPath(fallbackPath);
+}
 
 async function getLogoBase64(): Promise<string> {
   try {
-    const logoPath = path.resolve(__dirname, "..", "public", "logo.png");
+    const logoPath = path.resolve(__dirname, "..", "public", "icon.png");
     const buffer = await fs.readFile(logoPath);
     return `data:image/png;base64,${buffer.toString("base64")}`;
   } catch (error) {
-    log.warn("Could not load logo.png for splash screen:", error);
+    log.warn("Could not load icon.png for splash screen:", error);
     return "";
   }
 }
 
 function getSplashHtml(logoDataUrl: string): string {
-  const logoHtml = logoDataUrl
-    ? `<img class="logo" src="${logoDataUrl}" alt="Invoice Generator Logo" />`
-    : `<div class="fallback-logo">Invoice Generator</div>`;
+  const logoHtml = `<img class="logo" src="${logoDataUrl}" alt="Invoice Generator Logo" />`;
 
   return `
 <!DOCTYPE html>
@@ -237,6 +257,13 @@ function getSplashHtml(logoDataUrl: string): string {
       letter-spacing: 0.02em;
       animation: pulse 1.8s infinite ease-in-out;
     }
+      .creator-credit {
+      font-size: 15px;
+      color: #111111;
+      margin-top: 18px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
 
     @keyframes shimmer {
       0% { left: -100px; }
@@ -260,18 +287,20 @@ function getSplashHtml(logoDataUrl: string): string {
       <div class="logo-glow"></div>
       ${logoHtml}
     </div>
-    <div class="app-name">Invoice Generator</div>
+    <div class="app-name">Invoice Biling System</div>
     <div class="company-name">DigitalDose Agency</div>
     <div class="progress-track">
       <div class="progress-fill"></div>
     </div>
     <div class="loading-status">Initializing application...</div>
+     <div class="creator-credit">By Madose media pvt. ltd.</div>
   </div>
 </body>
 </html>
   `;
 }
 async function createSplashWindow() {
+  splashStartTime = Date.now();
   splashWindow = new BrowserWindow({
     width: 500,
     height: 350,
@@ -281,6 +310,7 @@ async function createSplashWindow() {
     resizable: false,
     center: true,
     show: false,
+    icon: appIcon || undefined,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -345,6 +375,7 @@ async function createWindow() {
     width: 1600,
     height: 1000,
     show: false, // Start hidden to prevent white flash
+    icon: appIcon || undefined,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -358,18 +389,27 @@ async function createWindow() {
 
   try {
     mainWindow.once("ready-to-show", () => {
-      if (!isDev) {
-        try {
-          const { autoUpdater } = require("electron-updater");
-          autoUpdater.logger = log;
-          autoUpdater.checkForUpdatesAndNotify().catch((err: any) => {
-            log.error("Failed to check for updates:", err);
-          });
-        } catch (updateErr) {
-          log.error("Failed to initialize auto-updater:", updateErr);
+      const elapsedTime = Date.now() - splashStartTime;
+      const remainingTime = Math.max(0, MIN_SPLASH_TIME - elapsedTime);
+
+      log.info(
+        `Main window ready-to-show. Elapsed time: ${elapsedTime}ms. Remaining splash time: ${remainingTime}ms.`,
+      );
+
+      setTimeout(() => {
+        if (!isDev) {
+          try {
+            const { autoUpdater } = require("electron-updater");
+            autoUpdater.logger = log;
+            autoUpdater.checkForUpdatesAndNotify().catch((err: any) => {
+              log.error("Failed to check for updates:", err);
+            });
+          } catch (updateErr) {
+            log.error("Failed to initialize auto-updater:", updateErr);
+          }
         }
-      }
-      showMainAndCloseSplash();
+        showMainAndCloseSplash();
+      }, remainingTime);
     });
 
     const url = await getNextServerUrl();
@@ -497,7 +537,9 @@ function setupIpcHandlers() {
 // Check for single instance lock
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
-  log.warn("Another instance of the application is already running. Quitting duplicate instance.");
+  log.warn(
+    "Another instance of the application is already running. Quitting duplicate instance.",
+  );
   app.quit();
 } else {
   app.on("second-instance", () => {
@@ -518,7 +560,7 @@ if (!gotSingleInstanceLock) {
         const memoryInfo = await process.getProcessMemoryInfo();
         log.debug(
           `[Memory Monitor] private: ${(memoryInfo.private / 1024).toFixed(2)}MB, ` +
-          `residentSet: ${(memoryInfo.residentSet / 1024).toFixed(2)}MB`
+            `residentSet: ${(memoryInfo.residentSet / 1024).toFixed(2)}MB`,
         );
       } catch (err) {
         log.warn("Failed to retrieve process memory info:", err);
@@ -527,6 +569,9 @@ if (!gotSingleInstanceLock) {
   }
 
   app.whenReady().then(async () => {
+    if (process.platform === "win32") {
+      app.setAppUserModelId("com.digitaldose.invoicegenerator");
+    }
     await createSplashWindow();
     createWindow();
 
