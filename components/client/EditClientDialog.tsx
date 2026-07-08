@@ -103,8 +103,15 @@ export function EditClientDialog({
               <Input
                 id="edit-phonenumber"
                 name="phonenumber"
+                type="tel"
                 required
+                maxLength={10}
+                minLength={10}
+                placeholder="e.g. 9876543210"
                 defaultValue={client.phoneNumber}
+                onInput={(e) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "");
+                }}
                 className="mt-1 h-9 border-zinc-200 dark:border-zinc-800 text-sm focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary bg-zinc-50/30 dark:bg-zinc-950/20"
               />
             </div>

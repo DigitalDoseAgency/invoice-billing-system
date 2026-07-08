@@ -100,7 +100,7 @@ export default function LoginPage() {
                 id="login-email"
                 name="email"
                 type="email"
-                autoComplete="email"
+                autoComplete="off"
                 required
                 disabled={isPending}
                 placeholder="admin@digitaldose.co"
@@ -121,7 +121,7 @@ export default function LoginPage() {
                   id="login-password"
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
+                  autoComplete="off"
                   required
                   disabled={isPending}
                   placeholder="••••••••"

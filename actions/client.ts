@@ -32,6 +32,11 @@ function validateAndSanitizeClientInput(formData: FormData) {
     throw new Error("Please fill in all required fields.");
   }
 
+  const phoneRegex = /^[0-9]{10}$/;
+  if (!phoneRegex.test(phonenumber)) {
+    throw new Error("Phone number must be exactly 10 digits.");
+  }
+
   if (!isValidEmail(email)) {
     throw new Error("Invalid billing email format.");
   }

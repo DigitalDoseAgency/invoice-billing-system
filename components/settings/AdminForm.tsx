@@ -108,8 +108,15 @@ export function AdminForm({ initialData }: AdminFormProps) {
               <Input
                 id="admin-phonenumber"
                 name="phonenumber"
-                placeholder="+91 98765 43210"
+                type="tel"
+                required
+                maxLength={10}
+                minLength={10}
+                placeholder="e.g. 9876543210"
                 defaultValue={d?.phonenumber ?? ""}
+                onInput={(e) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "");
+                }}
                 className={inputCls}
               />
             </div>

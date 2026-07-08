@@ -2,13 +2,26 @@
 
 import React, { useState } from "react";
 import { useElectron } from "@/hooks/use-electron";
-import { Monitor, Bell, FolderOpen, FileJson, Printer, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import {
+  Monitor,
+  Bell,
+  FolderOpen,
+  FileJson,
+  Printer,
+  FileText,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 
 export function DesktopForm() {
   const { isElectron, electron } = useElectron();
-  const [notificationTitle, setNotificationTitle] = useState("Hello from Invoice Generator!");
-  const [notificationBody, setNotificationBody] = useState("This is a native desktop notification.");
-  
+  const [notificationTitle, setNotificationTitle] = useState(
+    "Hello from Invoice Generator!",
+  );
+  const [notificationBody, setNotificationBody] = useState(
+    "This is a native desktop notification.",
+  );
+
   const [selectedOpenPath, setSelectedOpenPath] = useState<string | null>(null);
   const [selectedSavePath, setSelectedSavePath] = useState<string | null>(null);
   const [fileWriteStatus, setFileWriteStatus] = useState<string | null>(null);
@@ -20,9 +33,14 @@ export function DesktopForm() {
         <div className="flex items-start gap-4">
           <AlertCircle className="size-6 text-yellow-600 dark:text-yellow-500 shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-base font-bold text-yellow-800 dark:text-yellow-400">Web Mode Active</h3>
+            <h3 className="text-base font-bold text-yellow-800 dark:text-yellow-400">
+              Web Mode Active
+            </h3>
             <p className="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
-              Desktop integration features (File System, Native Dialogs, Direct PDF/Printing, Notifications) are disabled when running in a standard web browser. Please launch the application as a desktop app.
+              Desktop integration features (File System, Native Dialogs, Direct
+              PDF/Printing, Notifications) are disabled when running in a
+              standard web browser. Please launch the application as a desktop
+              app.
             </p>
           </div>
         </div>
@@ -41,7 +59,10 @@ export function DesktopForm() {
       const result = await electron.showOpenDialog({
         title: "Select a File to Test Open Dialog",
         properties: ["openFile"],
-        filters: [{ name: "JSON Files", extensions: ["json"] }, { name: "All Files", extensions: ["*"] }]
+        filters: [
+          { name: "JSON Files", extensions: ["json"] },
+          { name: "All Files", extensions: ["*"] },
+        ],
       });
       if (!result.canceled && result.filePaths.length > 0) {
         setSelectedOpenPath(result.filePaths[0]);
@@ -57,16 +78,21 @@ export function DesktopForm() {
       const result = await electron.showSaveDialog({
         title: "Choose Location to Save Test JSON",
         defaultPath: "invoice-test.json",
-        filters: [{ name: "JSON Files", extensions: ["json"] }]
+        filters: [{ name: "JSON Files", extensions: ["json"] }],
       });
 
       if (!result.canceled && result.filePath) {
         setSelectedSavePath(result.filePath);
-        const testData = JSON.stringify({
-          app: "Invoice Generator",
-          timestamp: new Date().toISOString(),
-          message: "This is a test file written directly via Electron's Node file system."
-        }, null, 2);
+        const testData = JSON.stringify(
+          {
+            app: "Invoice Generator",
+            timestamp: new Date().toISOString(),
+            message:
+              "This is a test file written directly via Electron's Node file system.",
+          },
+          null,
+          2,
+        );
 
         const writeRes = await electron.writeFile(result.filePath, testData);
         if (writeRes.success) {
@@ -95,7 +121,7 @@ export function DesktopForm() {
       const result = await electron.showSaveDialog({
         title: "Export Current View as PDF",
         defaultPath: "dashboard-view.pdf",
-        filters: [{ name: "PDF Files", extensions: ["pdf"] }]
+        filters: [{ name: "PDF Files", extensions: ["pdf"] }],
       });
 
       if (!result.canceled && result.filePath) {
@@ -103,7 +129,10 @@ export function DesktopForm() {
         const res = await electron.saveAsPDF(result.filePath);
         if (res.success) {
           setPdfStatus(`PDF saved successfully at ${result.filePath}`);
-          electron.showNotification("PDF Exported", "The page was exported to PDF.");
+          electron.showNotification(
+            "PDF Exported",
+            "The page was exported to PDF.",
+          );
         } else {
           setPdfStatus(`Failed: ${res.error}`);
         }
@@ -121,7 +150,8 @@ export function DesktopForm() {
           Native Desktop Integration (Electron)
         </h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-          Explore and verify native operating system integrations powered by Electron.js.
+          Explore and verify native operating system integrations powered by
+          Electron.js.
         </p>
       </div>
 
@@ -135,7 +165,9 @@ export function DesktopForm() {
           <div className="text-sm space-y-2">
             <div className="flex justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-2">
               <span className="text-zinc-500">Operating System</span>
-              <span className="font-semibold capitalize text-zinc-900 dark:text-zinc-100">{electron.platform}</span>
+              <span className="font-semibold capitalize text-zinc-900 dark:text-zinc-100">
+                {electron.platform}
+              </span>
             </div>
             <div className="flex justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-2">
               <span className="text-zinc-500">Bridge Active</span>
@@ -147,18 +179,24 @@ export function DesktopForm() {
 
           <div className="space-y-3 pt-2">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-zinc-500">Notification Title</label>
+              <label className="text-xs font-semibold text-zinc-500">
+                Notification Title
+              </label>
               <input
                 type="text"
+                autoComplete="off"
                 value={notificationTitle}
                 onChange={(e) => setNotificationTitle(e.target.value)}
                 className="w-full text-sm rounded border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-zinc-500">Notification Body</label>
+              <label className="text-xs font-semibold text-zinc-500">
+                Notification Body
+              </label>
               <input
                 type="text"
+                autoComplete="off"
                 value={notificationBody}
                 onChange={(e) => setNotificationBody(e.target.value)}
                 className="w-full text-sm rounded border border-zinc-200 dark:border-zinc-800 px-3 py-1.5 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50"
@@ -192,7 +230,9 @@ export function DesktopForm() {
               </button>
               {selectedOpenPath && (
                 <div className="text-xs text-zinc-500 break-all bg-white dark:bg-zinc-900 border dark:border-zinc-800 p-2 rounded">
-                  <span className="font-semibold block text-zinc-700 dark:text-zinc-350">Selected Path:</span>
+                  <span className="font-semibold block text-zinc-700 dark:text-zinc-350">
+                    Selected Path:
+                  </span>
                   {selectedOpenPath}
                 </div>
               )}
@@ -209,10 +249,14 @@ export function DesktopForm() {
               </button>
               {selectedSavePath && (
                 <div className="text-xs text-zinc-500 break-all bg-white dark:bg-zinc-900 border dark:border-zinc-800 p-2 rounded space-y-1">
-                  <span className="font-semibold block text-zinc-700 dark:text-zinc-350">Save Destination:</span>
+                  <span className="font-semibold block text-zinc-700 dark:text-zinc-350">
+                    Save Destination:
+                  </span>
                   <div className="break-all">{selectedSavePath}</div>
                   {fileWriteStatus && (
-                    <div className="text-green-600 font-medium">{fileWriteStatus}</div>
+                    <div className="text-green-600 font-medium">
+                      {fileWriteStatus}
+                    </div>
                   )}
                 </div>
               )}
@@ -237,7 +281,8 @@ export function DesktopForm() {
                 Print Current Page
               </button>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Uses Electron's native print interface to open the default OS print configuration screen.
+                Uses Electron's native print interface to open the default OS
+                print configuration screen.
               </p>
             </div>
 
@@ -250,7 +295,8 @@ export function DesktopForm() {
                 Export View as PDF
               </button>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Saves the visual DOM tree of the current window as a PDF file directly onto the local drive.
+                Saves the visual DOM tree of the current window as a PDF file
+                directly onto the local drive.
               </p>
               {pdfStatus && (
                 <div className="text-xs text-zinc-500 bg-white dark:bg-zinc-900 border dark:border-zinc-800 p-2 rounded">
