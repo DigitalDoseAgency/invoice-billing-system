@@ -129,15 +129,15 @@ function getSplashHtml(logoDataUrl: string): string {
       padding: 0;
       width: 100vw;
       height: 100vh;
-      background: linear-gradient(135deg, #0a0505 0%, #140808 50%, #2b0c0c 100%);
+      background: #ffffff;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       overflow: hidden;
       border-radius: 16px;
-      border: 1px solid rgba(239, 68, 68, 0.12);
-      color: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      color: #1f2937;
       font-family: 'Outfit', sans-serif;
       -webkit-app-region: drag;
       user-select: none;
@@ -163,7 +163,7 @@ function getSplashHtml(logoDataUrl: string): string {
       position: absolute;
       width: 140px;
       height: 140px;
-      background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, rgba(239, 68, 68, 0) 70%);
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.12) 0%, rgba(239, 68, 68, 0) 70%);
       filter: blur(10px);
       z-index: 1;
     }
@@ -173,30 +173,30 @@ function getSplashHtml(logoDataUrl: string): string {
       height: 120px;
       object-fit: contain;
       z-index: 2;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.08));
     }
 
     .fallback-logo {
       font-size: 36px;
       font-weight: 700;
-      background: linear-gradient(135deg, #ffffff 0%, #f87171 100%);
+      background: linear-gradient(135deg, #111827 0%, #ef4444 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       letter-spacing: -0.02em;
       z-index: 2;
-      filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.3));
+      filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.15));
     }
 
     .app-name {
       font-size: 22px;
       font-weight: 600;
       margin: 0;
-      color: #f3f4f6;
+      color: #111827;
       letter-spacing: -0.01em;
-      background: linear-gradient(to right, #ffffff 60%, #e2e8f0 100%);
+      background: linear-gradient(to right, #0f172a 60%, #334155 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
 
     .company-name {
@@ -211,12 +211,12 @@ function getSplashHtml(logoDataUrl: string): string {
     .progress-track {
       width: 260px;
       height: 4px;
-      background: rgba(255, 255, 255, 0.05);
+      background: #f3f4f6;
       border-radius: 999px;
       margin-top: 36px;
       overflow: hidden;
       position: relative;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
     }
 
     .progress-fill {
@@ -226,12 +226,12 @@ function getSplashHtml(logoDataUrl: string): string {
       border-radius: 999px;
       position: absolute;
       animation: shimmer 2s infinite ease-in-out;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
     }
 
     .loading-status {
       font-size: 12px;
-      color: rgba(156, 163, 175, 0.5);
+      color: #6b7280;
       margin-top: 14px;
       font-weight: 400;
       letter-spacing: 0.02em;

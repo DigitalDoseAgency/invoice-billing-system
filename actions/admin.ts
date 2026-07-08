@@ -35,6 +35,15 @@ export async function updateAdminAction(
       return { success: false, error: "Name and email are required." };
     }
 
+    if (!phonenumber) {
+      return { success: false, error: "Phone number is required." };
+    }
+
+    const phoneRegex = /^[0-9]{10}$/;
+    if (!phoneRegex.test(phonenumber)) {
+      return { success: false, error: "Phone number must be exactly 10 digits." };
+    }
+
     const updatedAdmin = await updateAdmin(session.adminId, {
       adminname,
       email,

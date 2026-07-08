@@ -47,6 +47,13 @@ export async function saveCompanyAction(
       return { success: false, error: "Invalid email format." };
     }
 
+    if (phonenumber) {
+      const phoneRegex = /^[0-9]{10}$/;
+      if (!phoneRegex.test(phonenumber)) {
+        return { success: false, error: "Phone number must be exactly 10 digits." };
+      }
+    }
+
     if (gstnumber) {
       const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
       if (!gstRegex.test(gstnumber)) {

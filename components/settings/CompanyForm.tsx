@@ -106,8 +106,14 @@ export function CompanyForm({ initialData }: CompanyFormProps) {
               <Input
                 id="phonenumber"
                 name="phonenumber"
-                placeholder="+91 98765 43210"
+                type="tel"
+                maxLength={10}
+                minLength={10}
+                placeholder="e.g. 9876543210"
                 defaultValue={d?.phonenumber ?? ""}
+                onInput={(e) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(/[^0-9]/g, "");
+                }}
                 className={inputCls}
               />
             </div>
