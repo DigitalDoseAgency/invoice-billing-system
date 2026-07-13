@@ -37,6 +37,7 @@ export async function syncInvoiceToGoogleSheet(data: SyncInvoiceInput): Promise<
   }
 
   try {
+    const pdfLink = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/invoices/${data._id.toString()}`;
     const payload = {
       action: "syncInvoice",
       id: data._id.toString(),
@@ -56,6 +57,12 @@ export async function syncInvoiceToGoogleSheet(data: SyncInvoiceInput): Promise<
       advance_amount: data.advance_amount || 0,
       due_amount: data.due_amount || 0,
       status: data.status || "Pending",
+      pdf_link: pdfLink,
+      pdfLink: pdfLink,
+      client_name: data.company?.name || "N/A",
+      clientName: data.company?.name || "N/A",
+      note: data.desc || "",
+      notes: data.desc || "",
     };
 
     const response = await fetch(url, {
