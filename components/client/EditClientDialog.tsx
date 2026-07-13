@@ -124,12 +124,11 @@ export function EditClientDialog({
                 htmlFor="edit-pannumber"
                 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300"
               >
-                PAN Number *
+                PAN Number (Optional)
               </Label>
               <Input
                 id="edit-pannumber"
                 name="pannumber"
-                required
                 maxLength={10}
                 defaultValue={client.panNumber}
                 className="mt-1 h-9 border-zinc-200 dark:border-zinc-800 text-sm focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary bg-zinc-50/30 dark:bg-zinc-950/20 font-mono uppercase"

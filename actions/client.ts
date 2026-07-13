@@ -28,7 +28,7 @@ function validateAndSanitizeClientInput(formData: FormData) {
   const pincode = (formData.get("pincode") as string || "").trim();
 
   // Basic check for required fields
-  if (!name || !email || !phonenumber || !rawPan || !street || !city || !state || !pincode) {
+  if (!name || !email || !phonenumber || !street || !city || !state || !pincode) {
     throw new Error("Please fill in all required fields.");
   }
 
@@ -39,20 +39,6 @@ function validateAndSanitizeClientInput(formData: FormData) {
 
   if (!isValidEmail(email)) {
     throw new Error("Invalid billing email format.");
-  }
-
-  // PAN format: 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F)
-  const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-  if (!panRegex.test(rawPan)) {
-    throw new Error("Invalid PAN number format (should be like ABCDE1234F).");
-  }
-
-  // GST format: 2 digits, 10 chars (PAN), 1 alphanumeric, 1 Z, 1 alphanumeric (e.g. 27ABCDE1234F1Z5)
-  if (rawGst) {
-    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-    if (!gstRegex.test(rawGst)) {
-      throw new Error("Invalid GST number format.");
-    }
   }
 
   return {

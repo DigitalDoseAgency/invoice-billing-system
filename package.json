@@ -33,7 +33,8 @@
       "public/**/*",
       "package.json",
       "next.config.ts",
-      ".env"
+      ".env",
+      ".env.production"
     ],
     "win": {
       "target": "nsis",

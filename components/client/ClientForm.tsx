@@ -106,12 +106,11 @@ export function ClientDialog({ open, onOpenChange }: ClientDialogProps) {
                 htmlFor="add-pannumber"
                 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300"
               >
-                PAN Number *
+                PAN Number (Optional)
               </Label>
               <Input
                 id="add-pannumber"
                 name="pannumber"
-                required
                 placeholder="ABCDE1234F"
                 maxLength={10}
                 className="mt-1 h-9 border-zinc-200 dark:border-zinc-800 text-sm focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary bg-zinc-50/30 dark:bg-zinc-950/20 font-mono uppercase"
